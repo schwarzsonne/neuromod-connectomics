@@ -1,0 +1,10 @@
+# data files are not part of the repository
+data/*
+!data/README.md
+# generated outputs (the original thesis figures in results/thesis_figures are kept)
+results/*.png
+results/*.csv
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.DS_Store

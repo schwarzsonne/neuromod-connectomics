@@ -66,21 +66,24 @@ python analysis/run_all.py
 
 Not included in this repository. See [`data/README.md`](data/README.md) for where to get each file.
 
-## Known issues (please read)
+## Known issues
 
-While preparing this repository I found some things in the original analysis code. I kept the code **as it was used for the thesis** so that the results can be reproduced, and documented the issues here rather than silently changing results.
+This repository contains the code **as it was used for the thesis**. Two issues were found afterwards that affect the results.
 
-1. **Permutation test (Fig 6).** The original code shuffles the pair similarities twice, independently (once for the "within" mean and once for the "between" mean). This is not a standard permutation test and gives a p-value that is too small. Using the similarity matrix from the thesis:
-   - original code: p ~ 0.013-0.015 (what the thesis reports)
-   - one shuffle of the pair similarities: p ~ 0.09
-   - shuffling the modality labels of the 5 targets (exact; only 10 distinct splits exist): p = 0.20
+**1. Seed parcels in scripts 03-09.** `TARGETS` in `analysis/utils.py` uses fixed matrix indices (45, 45, 41, 110). They do not correspond to the parcels that the stimulation coordinates map to when checked against the Brainnetome atlas (the parcels script 01 finds):
 
-   `04_permutation_test.py` prints the original and the exact version side by side. With only 5 targets, this test has very little power.
-2. **Parcel numbering.** Brainnetome IDs alternate between hemispheres (left = 1, 3, 5, ..., right = 2, 4, 6, ...). Script 01 uses this layout. Scripts 03-09 look up each parcel's Yeo network assuming left = IDs 1-123 and right = 124-246 instead. This affects how parcels are assigned to networks. `CORRECT_PARCEL_IDS` in `analysis/utils.py` switches between the two (default `False` = thesis). It should be checked, and the network results re-run with `True`.
-3. **Seed indices.** Scripts 03-09 use fixed matrix indices (`TARGETS` in `analysis/utils.py`), while script 01 finds the parcel from the coordinate. The parcels printed in the original notebook for script 01 (atlas parcels 17, 22, 45 and 224) do not obviously correspond to the fixed indices (45, 45, 41, 110). Please confirm which parcels the thesis targets really are.
-4. **NAcc hemisphere.** Script 01 maps a *right* NAcc coordinate; the analysis uses the *left* NAcc parcel.
-5. **Diagonal.** The thesis says self-connections were excluded, but in the code the seed's own entry (0) is still part of the fingerprint, so it enters the correlations and network averages.
-6. **Effect sizes (Fig 8).** TMS uses one proxy value (0.39) for all three cortical targets, and there are only 5 data points with no correction for multiple comparisons. Treat as exploratory.
+| Target | Coordinate (MNI) | Brainnetome parcel | Matrix index* | Index used in scripts 03-09 |
+|---|---|---|---|---|
+| R_DLPFC | 36, 44, 26 | ID 22, right A9/46v | 10 | 45 |
+| L_DLPFC | -50, 30, 36 | ID 17, left IFJ | 8 | 45 |
+| L_MFG | -18, 46, -14 | ID 45, left A11l (orbital gyrus) | 22 | 41 |
+| NAcc | 10, 8, -8 | ID 224, right NAC | 111 | 110 (left) |
+
+\*Assuming each hemisphere's rows follow the atlas ID order (left = odd IDs, right = even IDs), so index = (ID - 1) // 2. The fixed indices point to other regions (for example inferior and middle temporal gyrus and globus pallidus), so the network results in Figures 5-14 describe those parcels rather than the intended targets. In addition, scripts 03-09 look up each parcel's Yeo network assuming left = IDs 1-123 and right = IDs 124-246, while the atlas alternates left and right. The Figure 3 maps (script 01) use the correct parcels.
+
+**2. Permutation test (Figure 6).** The original code shuffles the pair similarities twice, independently, which is not a standard permutation test and makes the p-value too small. With the similarity matrix from the thesis the original code gives p of about 0.015, a single shuffle gives about 0.09, and an exact permutation of the modality labels (only 10 distinct splits with 5 targets) gives 0.20. `analysis/04_permutation_test.py` prints the original and the exact version side by side.
+
+Smaller notes: the effect-size analysis (Figure 8) is exploratory (5 targets, literature-based proxy values, no multiple-comparison correction), and the seed's own zero entry stays in each fingerprint although the thesis describes excluding self-connections.
 
 ## Citation
 
